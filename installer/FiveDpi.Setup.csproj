@@ -10,7 +10,7 @@
     <ApplicationIcon>..\assets\FiveDPI.ico</ApplicationIcon>
     <AssemblyName>FiveDPI-Setup</AssemblyName>
     <RootNamespace>FiveDpi.Setup</RootNamespace>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <PayloadZip Condition="'$(PayloadZip)' == ''">payload\fiveDPI-payload.zip</PayloadZip>
   </PropertyGroup>
 

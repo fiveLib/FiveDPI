@@ -24,6 +24,11 @@ sayfasındadır.
 3. Kurulum tamamlanınca masaüstü veya Başlat menüsü kısayolundan FiveDPI'ı açın.
 4. Sistem tepsisindeki FiveDPI simgesinden Discord-only modu yönetin.
 
+FiveDPI'ı kaldırmak için sistem tepsisinden **FiveDPI'ı kaldır** seçeneğine
+tıklayın, onay verin ve kaldırma penceresinin tamamlanmasını bekleyin. Windows
+Packet Filter/ProxiFyre sürücüsü ayrı bir sistem bileşeni olduğu için kaldırma
+sonrasında sistemde kalabilir.
+
 Kurulum paketi self-contained'dır. ByeDPI çalışma zamanı pakete dahildir.
 Windows Packet Filter bileşeni eksikse resmi ProxiFyre kurulumu SHA-256
 doğrulamasıyla indirilip çalıştırılır. FiveDPI Windows DNS'ini, `hosts` dosyasını

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -21,6 +22,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly Icon trayIcon;
     private readonly ToolStripMenuItem startupItem;
     private readonly ToolStripMenuItem globalItem;
+    private readonly ToolStripMenuItem uninstallItem;
     private bool globalMode;
     private bool closing;
 
@@ -43,6 +45,10 @@ internal sealed class TrayContext : ApplicationContext
         };
         startupItem.Click += ToggleStartup;
         menu.Items.Add(startupItem);
+        menu.Items.Add(new ToolStripSeparator());
+        uninstallItem = new ToolStripMenuItem("FiveDPI'ı kaldır");
+        uninstallItem.Click += ConfirmUninstall;
+        menu.Items.Add(uninstallItem);
         menu.Items.Add("Durdur ve çık", null, (_, _) => Exit());
 
         trayIcon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? "") ?? SystemIcons.Application;
@@ -131,6 +137,61 @@ internal sealed class TrayContext : ApplicationContext
         {
             startupItem.Checked = !startupItem.Checked;
             MessageBox.Show(ex.Message, "FiveDPI", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private void ConfirmUninstall(object? sender, EventArgs args)
+    {
+        if (closing) return;
+
+        var answer = MessageBox.Show(
+            "FiveDPI ve ayarları bilgisayarından kaldırılacak.\n\n" +
+            "Windows Packet Filter sürücüsü ve ProxiFyre bileşeni ayrı bir sistem bileşeni olduğu için korunabilir.\n\n" +
+            "Devam etmek istiyor musun?",
+            "FiveDPI'ı kaldır",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning,
+            MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+
+        var setupPath = Path.Combine(AppContext.BaseDirectory, "FiveDPI-Setup.exe");
+        if (!File.Exists(setupPath))
+        {
+            MessageBox.Show(
+                "Kaldırma programı bulunamadı. FiveDPI'ı Windows'un Uygulamalar ve özellikler ekranından kaldırabilirsin.",
+                "FiveDPI kaldırılamadı",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        uninstallItem.Enabled = false;
+        globalItem.Enabled = false;
+        startupItem.Enabled = false;
+        icon.ShowBalloonTip(2200, "FiveDPI", "Kaldırma işlemi başlatılıyor…", ToolTipIcon.Info);
+
+        try
+        {
+            // Stop the engines before the elevated uninstaller removes Program Files.
+            lifetime.Cancel();
+            controller.Dispose();
+            Process.Start(new ProcessStartInfo(setupPath, "/uninstall /confirmed")
+            {
+                UseShellExecute = true,
+                Verb = "runas"
+            });
+            closing = true;
+            icon.Visible = false;
+            icon.Dispose();
+            trayIcon.Dispose();
+            ExitThread();
+        }
+        catch (Exception ex)
+        {
+            uninstallItem.Enabled = true;
+            globalItem.Enabled = true;
+            startupItem.Enabled = true;
+            MessageBox.Show(ex.Message, "FiveDPI kaldırılamadı", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

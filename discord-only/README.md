@@ -11,8 +11,10 @@ için ayrıca .NET Runtime kurulması gerekmez.
 Kurulumdaki **Windows açıldığında FiveDPI otomatik başlasın** seçeneği,
 UAC penceresini her açılışta tekrar göstermemek için yükseltilmiş bir Windows
 Görev Zamanlayıcı görevi oluşturur. Bu ayar daha sonra sistem tepsisi menüsünden
-değiştirilebilir. Kaldırma işlemi Windows'un **Uygulamalar ve özellikler**
-ekranındaki FiveDPI kaydından yapılır.
+değiştirilebilir. Kaldırmak için sistem tepsisindeki **FiveDPI'ı kaldır**
+seçeneğini kullanabilir veya Windows'un **Uygulamalar ve özellikler** ekranındaki
+FiveDPI kaydını açabilirsin. Tepsi seçeneği onay ister ve silme sırasında durum
+penceresi gösterir.
 
 Kurulum varsayılan olarak masaüstüne ve Başlat menüsüne FiveDPI kısayolu ekler.
 Otomatik başlangıç seçeneği kapatılırsa uygulamayı bu kısayollardan yalnızca
@@ -47,7 +49,7 @@ Release kurulumu üretmek için (Windows x64):
 powershell -ExecutionPolicy Bypass -File .\build-release.ps1
 ```
 
-Çıktı `release\FiveDPI-Setup-0.2.2-win-x64.exe` ve yanında SHA-256 dosyasıdır.
+Çıktı `release\FiveDPI-Setup-0.4.1-win-x64.exe` ve yanında SHA-256 dosyasıdır.
 Kurulum paketi ProxiFyre'ın resmi 2.6.4 x64 setup dosyasını kurulum sırasında
 indirir; bu dosya FiveDPI tarafından değiştirilmez.
 

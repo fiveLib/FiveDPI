@@ -16,11 +16,88 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         if (args.Any(arg => string.Equals(arg, "/uninstall", StringComparison.OrdinalIgnoreCase)))
         {
-            Installer.Uninstall();
+            Application.Run(new UninstallForm(args.Any(arg => string.Equals(arg, "/confirmed", StringComparison.OrdinalIgnoreCase))));
             return;
         }
 
         Application.Run(new SetupForm());
+    }
+}
+
+internal sealed class UninstallForm : Form
+{
+    private readonly Label status = new();
+    private readonly ProgressBar progress = new();
+    private readonly bool confirmed;
+
+    internal UninstallForm(bool confirmed)
+    {
+        this.confirmed = confirmed;
+        Text = "FiveDPI kaldırılıyor";
+        Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath ?? "");
+        ClientSize = new Size(470, 170);
+        MinimumSize = Size;
+        FormBorderStyle = FormBorderStyle.FixedDialog;
+        MaximizeBox = false;
+        MinimizeBox = false;
+        ControlBox = false;
+        StartPosition = FormStartPosition.CenterScreen;
+
+        var title = new Label
+        {
+            AutoSize = true,
+            Font = new Font("Segoe UI", 14, FontStyle.Bold),
+            Location = new Point(26, 22),
+            Text = "FiveDPI kaldırılıyor"
+        };
+        status.AutoSize = false;
+        status.Size = new Size(418, 42);
+        status.Location = new Point(28, 62);
+        status.Text = "Kaldırma işlemi hazırlanıyor…";
+        progress.Location = new Point(28, 120);
+        progress.Size = new Size(418, 18);
+        progress.Style = ProgressBarStyle.Marquee;
+
+        Controls.AddRange([title, status, progress]);
+        Shown += async (_, _) => await RunAsync();
+    }
+
+    private async Task RunAsync()
+    {
+        if (!confirmed)
+        {
+            var answer = MessageBox.Show(
+                "FiveDPI ve ayarları bilgisayarından kaldırılacak. Devam etmek istiyor musun?",
+                "FiveDPI'ı kaldır",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
+            if (answer != DialogResult.Yes)
+            {
+                Close();
+                return;
+            }
+        }
+
+        try
+        {
+            await Task.Run(() => Installer.Uninstall(message =>
+            {
+                if (!IsDisposed && IsHandleCreated)
+                    BeginInvoke(() => status.Text = message);
+            }));
+            status.Text = "FiveDPI kaldırıldı. Pencere kapatılıyor…";
+            await Task.Delay(700);
+            Close();
+        }
+        catch (Exception ex)
+        {
+            progress.Style = ProgressBarStyle.Continuous;
+            progress.Value = 0;
+            ControlBox = true;
+            status.Text = "Kaldırma tamamlanamadı.";
+            MessageBox.Show(this, ex.Message, "FiveDPI kaldırılamadı", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 }
 
@@ -132,7 +209,7 @@ internal sealed class SetupForm : Form
 
 internal static class Installer
 {
-    private const string Version = "0.4.0";
+    private const string Version = "0.4.1";
     private const string DependencyUrl = "https://github.com/wiresock/proxifyre/releases/download/v2.6.4/ProxiFyre-2.6.4-win-x64-setup.exe";
     private const string DependencySha256 = "AFAF3AC8A2069F9653ADB1B4A63B31D1EDD8AA109CCDC367CF0D4462E78F5027";
     private const string TaskName = "FiveDPI Discord-only";
@@ -186,10 +263,13 @@ internal static class Installer
         Process.Start(new ProcessStartInfo(AppPath) { UseShellExecute = true, Verb = "runas" });
     }
 
-    internal static void Uninstall()
+    internal static void Uninstall(Action<string>? progress = null)
     {
+        progress?.Invoke("Windows başlangıç görevi kaldırılıyor…");
         try { SetStartup(false); } catch { }
+        progress?.Invoke("Kısayollar kaldırılıyor…");
         RemoveShortcuts();
+        progress?.Invoke("FiveDPI ve motorlar durduruluyor…");
         foreach (var name in new[] { "FiveDpi.DiscordOnly", "ciadpi", "ProxiFyre" })
         {
             foreach (var process in Process.GetProcessesByName(name))
@@ -199,8 +279,10 @@ internal static class Installer
             }
         }
 
+        progress?.Invoke("Windows kaldırma kaydı temizleniyor…");
         try { Registry.LocalMachine.DeleteSubKeyTree(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\FiveDPI", false); } catch { }
         var directory = InstallDirectory;
+        progress?.Invoke("FiveDPI dosyaları siliniyor…");
         var command = $"/c ping 127.0.0.1 -n 2 > nul & rmdir /s /q \"{directory}\"";
         Process.Start(new ProcessStartInfo("cmd.exe", command)
         {
