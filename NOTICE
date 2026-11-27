@@ -1,0 +1,17 @@
+FiveDPI NOTICE
+
+Copyright 2026 Selman Sönmez
+
+The FiveDPI Windows tray application, Discord-only routing logic, installer and
+release scripts in this repository are original additions for FiveDPI and are
+licensed under the Apache License, Version 2.0. See LICENSE.
+
+This repository redistributes separately licensed runtime components:
+
+* ByeDPI 0.17.3 (`discord-only/engines/byedpi/ciadpi.exe`) under the MIT License.
+* ProxiFyre 2.6.4 and its runtime files under the GNU Affero General Public
+  License, version 3. See `discord-only/engines/proxifyre/LICENSE`.
+
+The exact source URLs, versions, checksums and redistribution notes are in
+`discord-only/UPSTREAM-NOTICES.md`. Upstream projects are credited there and
+are not represented as contributors to this repository.

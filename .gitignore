@@ -1,0 +1,20 @@
+# Build output
+bin/
+obj/
+release/
+.build/
+installer/payload/*.zip
+
+# Local logs and temporary files
+*.log
+*.tmp
+*.user
+*.suo
+*.pdb
+debug*.txt
+run*.txt
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
