@@ -82,7 +82,7 @@ proxy'si değiştirilmez.
   anonim bir HTTPS probe göndererek stratejiyi doğrular.
 - Sağlayıcıya ve bağlantıya göre hiçbir strateji çalışmayabilir; ses/video
   doğrulaması ayrıca yapılmalıdır.
-- Mevcut DPIGate/GoodbyeDPI/zapret/ProxiFyre süreçleri aynı anda çalışmamalıdır.
+- Başka bir DPI uygulaması veya ProxiFyre süreci aynı anda çalışmamalıdır.
 
 Motor lisansları ve kaynak bilgileri için [UPSTREAM-NOTICES.md](UPSTREAM-NOTICES.md)
 dosyasına bakın.

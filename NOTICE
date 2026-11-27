@@ -2,16 +2,47 @@ FiveDPI NOTICE
 
 Copyright 2026 Selman Sönmez
 
-The FiveDPI Windows tray application, Discord-only routing logic, installer and
-release scripts in this repository are original additions for FiveDPI and are
-licensed under the Apache License, Version 2.0. See LICENSE.
+FiveDPI-owned integration, installer, release scripts and platform packaging
+work in this repository are licensed under the Apache License, Version 2.0.
+See LICENSE.
 
-This repository redistributes separately licensed runtime components:
+Third-party and derivative components
+-------------------------------------
 
-* ByeDPI 0.17.3 (`discord-only/engines/byedpi/ciadpi.exe`) under the MIT License.
-* ProxiFyre 2.6.4 and its runtime files under the GNU Affero General Public
-  License, version 3. See `discord-only/engines/proxifyre/LICENSE`.
+1. GoodbyeDPI
 
-The exact source URLs, versions, checksums and redistribution notes are in
-`discord-only/UPSTREAM-NOTICES.md`. Upstream projects are credited there and
-are not represented as contributors to this repository.
+The Linux packet engine is a native NFQUEUE/raw-socket port derived from
+GoodbyeDPI by ValdikSS:
+https://github.com/ValdikSS/GoodbyeDPI
+
+GoodbyeDPI is licensed under Apache License 2.0. The Linux port preserves its
+upstream notices and documents the port-specific files here.
+
+2. ByeDPI
+
+The macOS proxy and the bundled Windows ByeDPI engine are based on ByeDPI by
+hufrea:
+https://github.com/hufrea/byedpi
+
+ByeDPI is licensed under the MIT License. The full applicable text is retained
+in macos/byedpi/LICENSE and discord-only/engines/byedpi/LICENSE. The modified
+macOS resolver integration is identified in macos/byedpi/UPSTREAM.
+
+3. ProxiFyre
+
+The Windows Discord-only integration redistributes ProxiFyre 2.6.4 runtime
+files under the GNU Affero General Public License, version 3:
+https://github.com/wiresock/proxifyre/tree/v2.6.4
+
+The license text is retained in discord-only/engines/proxifyre/LICENSE. The
+official ProxiFyre setup is downloaded and SHA-256 verified by the installer;
+FiveDPI does not modify that setup package.
+
+4. WinDivert and related runtime components
+
+Where present in the native ports, WinDivert and related runtime components
+retain their upstream LGPL/MIT terms:
+https://github.com/basil00/Divert
+
+Upstream projects are credited here for legal transparency. They are not
+represented as FiveDPI authors or as GitHub contributors to this repository.

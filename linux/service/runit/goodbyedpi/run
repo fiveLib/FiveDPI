@@ -1,0 +1,4 @@
+#!/bin/sh
+exec 2>&1
+export GDPI_PROGRAMS=/etc/FiveDPI/ProgramFilters
+exec /usr/local/lib/FiveDPI/start.sh --no-tray --foreground

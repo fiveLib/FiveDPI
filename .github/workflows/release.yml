@@ -9,32 +9,90 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  windows:
     runs-on: windows-latest
     steps:
-      - name: Checkout tagged source
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-
-      - name: Build release installer
+      - name: Build Windows installer
         shell: pwsh
         run: .\build-release.ps1
-
-      - name: Upload release files
+      - name: Upload Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: FiveDPI-windows-release
+          name: windows-release
+          path: release/*
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run macOS tests
+        run: make -C macos test
+      - name: Build macOS package
+        run: |
+          make -C macos dist
+          shasum -a 256 macos/build/FiveDPI-macos.zip > macos/build/FiveDPI-macos.zip.sha256
+      - name: Upload macOS package
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-release
+          path: |
+            macos/build/FiveDPI-macos.zip
+            macos/build/FiveDPI-macos.zip.sha256
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential pkg-config libnetfilter-queue-dev libnfnetlink-dev libmnl-dev
+      - name: Fetch pinned AppImage tools
+        env:
+          APPIMAGETOOL_URL: https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          APPIMAGETOOL_SHA256: ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
+          RUNTIME_URL: https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64
+          RUNTIME_SHA256: 2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
+        run: |
+          wget -q -O "$RUNNER_TEMP/appimagetool" "$APPIMAGETOOL_URL"
+          echo "$APPIMAGETOOL_SHA256  $RUNNER_TEMP/appimagetool" | sha256sum -c -
+          chmod 0755 "$RUNNER_TEMP/appimagetool"
+          wget -q -O "$RUNNER_TEMP/runtime-x86_64" "$RUNTIME_URL"
+          echo "$RUNTIME_SHA256  $RUNNER_TEMP/runtime-x86_64" | sha256sum -c -
+      - name: Build Linux AppImage
+        env:
+          APPIMAGETOOL: ${{ runner.temp }}/appimagetool
+          APPIMAGE_RUNTIME_FILE: ${{ runner.temp }}/runtime-x86_64
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: |
+          linux/packaging/appimage/build-appimage.sh release
+          sha256sum release/*.AppImage > release/fivedpi.AppImage.sha256
+      - name: Upload Linux package
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
           path: release/*
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [windows, macos, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -45,26 +103,32 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Download installer
+      - name: Download release packages
         uses: actions/download-artifact@v4
         with:
-          name: FiveDPI-windows-release
-          path: release
-
-      - name: Create source archive and checksum list
+          path: release-assets
+      - name: Create source archive and checksums
         shell: bash
         run: |
-          mkdir -p source
-          git archive --format=zip --output="source/FiveDPI-source-${GITHUB_REF_NAME}.zip" "$GITHUB_REF_NAME"
-          sha256sum release/* source/* > SHA256SUMS
-
+          mkdir -p release-assets/source
+          git archive --format=zip --output="release-assets/source/FiveDPI-source-${GITHUB_REF_NAME}.zip" "$GITHUB_REF_NAME"
+          (
+            cd release-assets
+            find windows-release macos-release linux-release source -type f ! -name 'SHA256SUMS' -print0 \
+              | sort -z \
+              | xargs -0 sha256sum
+          ) > release-assets/SHA256SUMS
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            release/* source/* SHA256SUMS \
+            release-assets/windows-release/* \
+            release-assets/macos-release/* \
+            release-assets/linux-release/* \
+            release-assets/source/* \
+            release-assets/SHA256SUMS \
             --verify-tag \
             --title "FiveDPI $GITHUB_REF_NAME" \
             --generate-notes

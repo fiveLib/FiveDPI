@@ -141,7 +141,7 @@ internal sealed class EngineController : IDisposable
         if (check.ExitCode != 0 || !File.Exists(driverPath))
             throw new IOException(
                 "Windows Packet Filter (NDISRD) sürücüsü kurulu değil. " +
-                "DPIGate’in WinDivert sürücüsü bunun yerine geçmez. " +
+                "Başka bir DPI uygulamasının sürücüsü bunun yerine geçmez. " +
                 "Resmi x64 ProxiFyre kurulumunu çalıştırıp Windows’u yeniden başlat, sonra FiveDPI’ı tekrar aç. " +
                 "İndirme: https://github.com/wiresock/proxifyre/releases/tag/v2.6.4\n\n" +
                 $"sc.exe çıktısı: {output.Trim()}");
