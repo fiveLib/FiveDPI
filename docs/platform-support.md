@@ -1,63 +1,38 @@
 # Platform support
 
-FiveDPI has three platform-specific implementations. The Windows application
-is the narrowest by default; macOS and Linux need different operating-system
-hooks and therefore do not provide identical routing behavior.
+FiveDPI currently supports Windows 10/11 x64 only.
 
-| Platform | Package | Routing model | Current validation |
+| Platform | Package | Routing model | Validation |
 | --- | --- | --- | --- |
-| Windows 10/11 x64 | `FiveDPI-Setup-*-win-x64.exe` | Discord-only by default; optional global TCP tray mode | Windows build and installer release job pass |
-| macOS 11+ Intel/Apple Silicon | `FiveDPI-macos.zip` | Universal menu-bar app; ByeDPI local SOCKS5/HTTP proxy on the active system network service | Universal build, unit/isolated tests and package job run on macOS CI |
-| Linux x86_64 | `fivedpi-*-x86_64.AppImage` or source installer | Native NFQUEUE/raw-socket engine with program filters | Linux dependency matrix, native tests and AppImage job run in CI |
+| Windows 10/11 x64 | `FiveDPI-Setup-*-win-x64.exe` | Discord-only by default; optional global TCP tray mode | Local build and Windows release CI |
 
-## macOS installation and behavior
+## Windows installation
 
-The release ZIP contains `FiveDPI.app`, `install.sh` and `uninstall.sh`:
+Download the latest installer from [GitHub Releases](https://github.com/fiveLib/FiveDPI/releases),
+run it, and choose whether FiveDPI should start with Windows. The installer
+creates the application files, shortcuts and bundled engine payload.
 
-```sh
-unzip FiveDPI-macos.zip
-cd FiveDPI-macos
-./install.sh --open
+If the Windows Packet Filter component is missing, the installer downloads the
+official ProxiFyre x64 setup and verifies its SHA-256 digest before running it.
+The ProxiFyre setup may require a Windows restart.
+
+## Routing behavior
+
+The default Discord-only mode uses the Discord process filter and a local SOCKS
+relay:
+
+```text
+Discord -> ProxiFyre/NDISRD -> local SOCKS relay -> ByeDPI
+Other applications -> normal network path
 ```
 
-The app is installed under `~/Applications/FiveDPI.app` and appears in the
-menu bar. It is ad-hoc signed and not notarized. The first launch may require
-right-clicking the app and choosing **Open** in Finder.
+The optional global TCP mode intentionally broadens the scope and may affect
+browsers and other applications. FiveDPI does not modify Windows DNS, the
+`hosts` file or the system proxy settings.
 
-macOS changes the active network service's DNS and HTTP/HTTPS/SOCKS proxy
-settings while running, then restores the saved settings on **Turn Off** or
-**Exit**. It can affect every application that honors the system proxy. Firefox
-may need **Use system proxy settings** enabled. This is intentionally different
-from Windows Discord-only process filtering.
+## Support boundary
 
-The first start can request an administrator password to flush DNS and modify
-the active network service. If Wi-Fi/Ethernet changes while the app is running,
-turn FiveDPI off and on again.
-
-## Linux installation and behavior
-
-The AppImage is x86_64 and needs runtime support from the host. Install mode
-can install the required runtime/tray packages and configure an autostart entry:
-
-```sh
-chmod +x fivedpi-*-x86_64.AppImage
-./fivedpi-*-x86_64.AppImage --install
-```
-
-For a temporary session without installing the payload:
-
-```sh
-./fivedpi-*-x86_64.AppImage --portable
-```
-
-The Linux path needs NFQUEUE, `libnetfilter_queue`, `libnfnetlink`, `libmnl`,
-firewall tooling and a graphical tray stack. The exact package names differ by
-distribution. The CI checks Debian, Ubuntu, Fedora, Rocky, Alpine, openSUSE and
-Arch families; a real target-machine test is still recommended.
-
-## Scope and licensing
-
-The Windows Discord-only controller and installer are FiveDPI integration work.
-The macOS proxy is based on ByeDPI, while the Linux packet engine is a native
-GoodbyeDPI-derived port. These upstream licenses and source references remain
-in the repository's `NOTICE` and upstream notice files.
+macOS and Linux ports are not part of the current product or release pipeline.
+The repository does not publish packages for those platforms. Contributions for
+another platform should be proposed separately and must not change the Windows
+Discord-only default without a documented design and regression tests.

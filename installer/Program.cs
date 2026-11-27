@@ -132,7 +132,7 @@ internal sealed class SetupForm : Form
 
 internal static class Installer
 {
-    private const string Version = "0.2.2";
+    private const string Version = "0.4.0";
     private const string DependencyUrl = "https://github.com/wiresock/proxifyre/releases/download/v2.6.4/ProxiFyre-2.6.4-win-x64-setup.exe";
     private const string DependencySha256 = "AFAF3AC8A2069F9653ADB1B4A63B31D1EDD8AA109CCDC367CF0D4462E78F5027";
     private const string TaskName = "FiveDPI Discord-only";

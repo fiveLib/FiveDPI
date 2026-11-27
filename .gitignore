@@ -3,13 +3,6 @@ bin/
 obj/
 release/
 .build/
-macos/build/
-linux/goodbyedpi
-linux/*_test
-linux/*_test.exe
-linux/smoke_test
-linux/__pycache__/
-linux/packaging/appimage/appdir-build/
 dist/
 installer/payload/*.zip
 

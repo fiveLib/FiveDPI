@@ -2,46 +2,35 @@ FiveDPI NOTICE
 
 Copyright 2026 Selman Sönmez
 
-FiveDPI-owned integration, installer, release scripts and platform packaging
-work in this repository are licensed under the Apache License, Version 2.0.
+FiveDPI-owned Windows integration, Discord-only controller, installer and release
+automation in this repository are licensed under the Apache License, Version 2.0.
 See LICENSE.
 
-Third-party and derivative components
--------------------------------------
+Third-party components
+----------------------
 
-1. GoodbyeDPI
+1. ByeDPI
 
-The Linux packet engine is a native NFQUEUE/raw-socket port derived from
-GoodbyeDPI by ValdikSS:
-https://github.com/ValdikSS/GoodbyeDPI
-
-GoodbyeDPI is licensed under Apache License 2.0. The Linux port preserves its
-upstream notices and documents the port-specific files here.
-
-2. ByeDPI
-
-The macOS proxy and the bundled Windows ByeDPI engine are based on ByeDPI by
-hufrea:
+The bundled Windows ByeDPI engine is based on ByeDPI by hufrea:
 https://github.com/hufrea/byedpi
 
-ByeDPI is licensed under the MIT License. The full applicable text is retained
-in macos/byedpi/LICENSE and discord-only/engines/byedpi/LICENSE. The modified
-macOS resolver integration is identified in macos/byedpi/UPSTREAM.
+ByeDPI is licensed under the MIT License. The applicable license text is
+retained in discord-only/engines/byedpi/LICENSE.
 
-3. ProxiFyre
+2. ProxiFyre
 
-The Windows Discord-only integration redistributes ProxiFyre 2.6.4 runtime
-files under the GNU Affero General Public License, version 3:
+The Windows Discord-only integration redistributes ProxiFyre 2.6.4 runtime files
+under the GNU Affero General Public License, version 3:
 https://github.com/wiresock/proxifyre/tree/v2.6.4
 
 The license text is retained in discord-only/engines/proxifyre/LICENSE. The
 official ProxiFyre setup is downloaded and SHA-256 verified by the installer;
 FiveDPI does not modify that setup package.
 
-4. WinDivert and related runtime components
+3. WinDivert and related runtime components
 
-Where present in the native ports, WinDivert and related runtime components
-retain their upstream LGPL/MIT terms:
+Where present, WinDivert and related runtime components retain their upstream
+LGPL/MIT terms:
 https://github.com/basil00/Divert
 
 Upstream projects are credited here for legal transparency. They are not
